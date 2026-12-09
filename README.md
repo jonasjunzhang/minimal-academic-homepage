@@ -6,9 +6,9 @@
 
 当前版本是 Jun Zhang（张峻）的个人定制版本，线上地址为 [https://home.j-zh.top/](https://home.j-zh.top/)。在通用模板基础上完成了以下定制：
 
-- 填写个人简介、研究方向、联系方式、News、Publications 和 Experience。
+- 填写个人简介、研究方向、联系方式、News、Projects 和 Experience。
 - 使用个人头像，以及 Joy Future Academy、StepFun 和 Tencent ARC Lab 的机构 Logo。
-- 为 TimeLens2、VideoChat3、TimeLens、p-MoD、VideoCap-R1 和 Step 3.7 Flash 配置论文、代码、项目、模型与数据链接。
+- 展示从 Google Scholar 同步的 9 条论文与项目记录；默认按 Video LLMs、Foundation Models、RealTime / Streaming Video 分组展示卡片，可切换为与 Scholar「Sort by year」一致的列表。p-MoD 仅在时间模式展示。
 - 将 SEO 占位内容替换为真实域名、姓名、研究方向、论文和机构信息，并使用 JSON-LD 建立实体关联。
 - 配置 `CNAME`、`robots.txt`、包含头像信息的 `sitemap.xml`，以及仅在正式域名加载的 Statcounter。
 
@@ -17,9 +17,9 @@
 ## 开发原则
 
 - **内容优先的极简主义**：以白色背景、清晰的字体层级和克制的留白突出研究者本人及其工作，不添加与内容无关的装饰或交互。
-- **把加载速度当作功能**：不使用框架、JavaScript、外部字体、CDN 或统计脚本；采用系统字体和压缩后的本地图片，减少网络请求与渲染延迟。
+- **把加载速度当作功能**：不使用框架、外部字体或 CDN；仅用少量原生 JavaScript 切换论文视图并异步加载 GitHub Star，采用系统字体和压缩后的本地图片，减少网络请求与渲染延迟。个人版本的统计脚本仅在正式域名加载。
 - **桌面优先，完整响应式**：优先保证电脑端的信息密度与阅读节奏，同时使用弹性网格和少量媒体查询适配手机，不维护两套页面。
-- **直接编辑，容易扩展**：个人信息和所有条目集中在 `index.html`，视觉规则集中在 `styles.css`；News、Publications 和 Experience 都使用可复制的语义化区块。
+- **直接编辑，容易扩展**：个人信息和所有条目集中在 `index.html`，视觉规则集中在 `styles.css`；News、Projects 和 Experience 都使用可复制的语义化区块。
 - **语义与可访问性优先**：使用合适的标题层级、`time`、图片替代文本、键盘焦点样式和 `prefers-reduced-motion`，让页面在不同设备和辅助技术中保持可用。
 - **保持部署无关**：图片、样式和页内链接均使用相对路径，不绑定域名、构建平台或服务端环境。
 
@@ -28,7 +28,7 @@ Contributor 添加功能时，应优先使用原生 HTML 和 CSS，只有在明�
 ## 模板特性
 
 - 个人简介、照片，以及 Google Scholar、GitHub 和邮箱链接。
-- News、Publications、Experience；Experience 支持本地机构 Logo。
+- News、Projects、Experience；Experience 支持本地机构 Logo。
 - 内置 canonical、Open Graph、Twitter Card、`ProfilePage` / `Person` / `ScholarlyArticle` JSON-LD、`robots.txt` 和 XML sitemap。
 - 白色背景的响应式单页设计，兼顾桌面端信息密度和手机端阅读体验。
 - 零运行时依赖、零构建步骤，克隆后即可本地预览。
@@ -42,6 +42,8 @@ Contributor 添加功能时，应优先使用原生 HTML 和 CSS，只有在明�
 ├── robots.txt                    # 搜索引擎抓取与 sitemap 地址
 ├── sitemap.xml                   # 站点地图；部署前替换正式域名
 ├── styles.css                    # 视觉样式与响应式规则
+├── publications.js               # 论文主题／时间视图切换
+├── github-stars.js               # GitHub Star 异步加载与浏览器缓存
 ├── assets/
 │   ├── profile-placeholder.svg   # 示例头像，请替换
 │   └── logo-*.webp               # 可选的机构 Logo
@@ -128,7 +130,7 @@ py -m http.server 8000
 - `Person`：关联姓名、中文名、头像、职位、机构、学校、研究方向以及 Google Scholar / GitHub 等公开身份。
 - `ScholarlyArticle`：将页面中的论文标题、年份和链接与本人关联。
 
-每新增一篇论文，除了更新页面可见的 Publications 区块，也应复制一个 `ScholarlyArticle` 节点，并把它的 `@id` 加入 `ProfilePage.hasPart`。结构化数据必须与页面可见内容一致，不要加入未公开或无法验证的信息。
+每新增一篇论文，除了更新页面可见的 Projects 区块，也应复制一个 `ScholarlyArticle` 节点，并把它的 `@id` 加入 `ProfilePage.hasPart`。结构化数据必须与页面可见内容一致，不要加入未公开或无法验证的信息。
 
 ### 4. robots 与 sitemap
 
@@ -269,14 +271,22 @@ src="./assets/profile.webp"
 
 机构名称已经出现在同一条经历的标题中，因此 Logo 作为装饰图片使用空 `alt`，避免屏幕阅读器重复朗读。桌面端 Logo 容器固定为 `128px` 宽，高度自动与同一条经历的文字区域对齐，图片在白色留白中居中完整显示；手机端则使用紧凑的 `96 × 54px` 横向尺寸，避免长段文字把 Logo 拉得过高。`object-fit: contain` 会自动适配不同比例，无需为每个机构单独调整样式。
 
-## 添加 Publications
+## 添加 Projects
 
-复制完整的 `<article class="publication">...</article>` 区块，然后修改：
+论文信息仍集中在 `index.html`，每篇论文只有一个 `<article class="publication">`。默认显示主题卡片；`publications.js` 在切换时移动同一组节点，不重复维护论文信息。
+
+复制完整的 `<article class="publication">...</article>` 区块到相应的 `.topic-grid`，然后修改：
 
 - `venue`：会议/期刊与年份。
-- `<h3>`：论文标题。
-- `authors`：作者列表，用 `<strong>` 标记你的姓名。
+- `<h4>` 中的 `paper-name` 与 `paper-subtitle`：项目名和论文副标题。
+- `authors`：作者列表，用 `<strong>` 标记你的姓名；作者仅在时间模式显示。
 - `paper-links`：Paper、Code、Project 等链接，不需要的按钮可直接删除。
+- `data-topic`：`video`、`foundation` 或 `streaming`；主题内顺序以 HTML 中的顺序为准。
+- `data-year-order`：Google Scholar「Sort by year」中的完整顺序，须逐条核对同一年内的顺序。时间模式不再按年份重新排序。
+
+只在时间模式显示的论文放在 `#publications-year` 中，不设置 `data-topic`。更新后同步修改 JSON-LD 和 sitemap 日期，并检查两个视图。当前数据于 2026-12-09 核对，后续 Scholar 更新需要再次同步。
+
+Projects 内指向 GitHub 仓库的 Code 链接自动显示 `Code ☆ 数量`。`github-stars.js` 在页面资源加载完成后，从公开 GitHub API 获取 Star，每次最多并发两个请求，单次请求 3.5 秒超时。结果按仓库缓存在访客的 `localStorage` 中，有效期 1 小时；过期后先显示旧值，再尝试刷新。请求失败、被限流或 API 不可达时保留缓存；没有缓存时保留普通 Code 链接。不需要服务端、Token 或为数字更新提交 commit。新增 Code 链接沿用现有 GitHub 仓库地址格式即可。
 
 ## GitHub Pages 部署
 

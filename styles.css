@@ -12,6 +12,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -391,7 +395,7 @@ h1 em {
   font-weight: 560;
 }
 
-.publication h3 {
+.publication h4 {
   max-width: 900px;
   margin: 0.3rem 0 0.75rem;
   font-size: clamp(1.3rem, 2vw, 1.8rem);
@@ -426,6 +430,149 @@ h1 em {
   padding: 0.42rem 0.76rem;
   border-color: var(--line);
   font-size: 0.69rem;
+}
+
+.github-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.95em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.github-stars svg {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.paper-links a:hover .github-stars,
+.paper-links a:focus-visible .github-stars {
+  color: inherit;
+}
+
+.publications-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.publication-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fafaf8;
+}
+
+.publication-switch button {
+  min-height: 38px;
+  padding: 0.45rem 1.05rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.publication-switch button:hover {
+  color: var(--ink);
+}
+
+.publication-switch button[aria-selected="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.publication-switch button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.publication-topic + .publication-topic {
+  margin-top: 2.25rem;
+}
+
+.publication-topic > h3 {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.topic-grid .publication {
+  min-width: 0;
+  padding: 1.35rem 1.4rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fdfdfb;
+}
+
+.topic-grid .publication-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topic-grid .venue {
+  justify-content: space-between;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+.topic-grid h4 {
+  margin: 0.85rem 0 0;
+  font-weight: 600;
+}
+
+.topic-grid .paper-name {
+  display: block;
+  font-size: 1.35rem;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.topic-grid .paper-subtitle {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+
+.topic-grid .title-separator,
+.topic-grid .authors {
+  display: none;
+}
+
+.topic-grid .paper-links {
+  margin-top: auto;
+  padding-top: 1.3rem;
+  gap: 0.45rem;
 }
 
 footer {
@@ -487,6 +634,14 @@ footer a {
 
   .experience-body {
     grid-column: 1 / -1;
+  }
+
+  .topic-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .topic-grid .publication {
+    padding: 1.25rem;
   }
 
   footer {
